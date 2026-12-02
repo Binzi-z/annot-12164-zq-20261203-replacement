@@ -1,0 +1,35 @@
+{
+  "instances": [
+    {
+      "id": "app-a",
+      "dependencies": [
+        "dep-r3",
+        "dep-r4"
+      ]
+    },
+    {
+      "id": "dep-r3",
+      "component": "synthetic-lib",
+      "revision": 3
+    },
+    {
+      "id": "dep-r4",
+      "component": "synthetic-lib",
+      "revision": 4
+    }
+  ],
+  "verifiedRepairs": [
+    {
+      "component": "synthetic-lib",
+      "revision": 4
+    }
+  ],
+  "revision": {
+    "source": "dep-r4",
+    "action": "withdraw_verified_repair",
+    "withOptionalBindings": [
+      "app-a",
+      "app-b"
+    ]
+  }
+}
