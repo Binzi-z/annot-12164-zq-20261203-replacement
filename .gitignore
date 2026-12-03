@@ -4,4 +4,5 @@
 *.pem
 *.dpapi
 *.exe
+logs/
 local-state/

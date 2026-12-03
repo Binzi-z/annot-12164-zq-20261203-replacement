@@ -1,0 +1,89 @@
+{
+  "name": "acceptance-small-graph",
+  "comment": "Fictional components only. Exercises multi-generation same-name deps, shared dependencies, multi-layer cyclic wrappers, missing metadata, two products sharing a wrapper with distinct optional components, non-shareable support groups, and a dangling reference.",
+  "equivalences": [
+    { "component": "zeta-ui", "canonical": "2", "aliases": ["2-hotfix", "2.0.1"] }
+  ],
+  "instances": [
+    { "id": "app-a", "kind": "deployment", "metadata": { "product": "Alpha" } },
+    { "id": "app-b", "kind": "deployment", "metadata": { "product": "Beta" } },
+    { "id": "app-c", "kind": "deployment", "metadata": { "product": "Gamma" } },
+
+    { "id": "dep-r3", "component": "synthetic-lib", "revision": 3, "batch": "gen-old" },
+    { "id": "dep-r4", "component": "synthetic-lib", "revision": 4, "batch": "gen-new" },
+
+    { "id": "wrap-shared", "kind": "wrapper", "component": "wrap-layer", "version": "1.0" },
+
+    { "id": "decl-core8", "kind": "declaration", "declared": true, "component": "zeta-core", "version": "8" },
+    { "id": "core-fix9", "component": "zeta-core", "revision": 9 },
+
+    { "id": "decl-ui1", "kind": "declaration", "declared": true, "component": "zeta-ui", "version": "1" },
+    { "id": "ui-fix2hf", "component": "zeta-ui", "version": "2-hotfix" },
+
+    { "id": "opt-alpha-pack", "kind": "optional-pack", "component": "opt-pack", "version": "1" },
+    { "id": "opt-beta-pack", "kind": "optional-pack", "component": "opt-pack", "version": "2" },
+    { "id": "decl-alpha-widget", "kind": "declaration", "declared": true, "component": "zeta-widget", "version": "2" },
+    { "id": "decl-beta-widget", "kind": "declaration", "declared": true, "component": "zeta-widget", "version": "2" },
+    { "id": "widget-fix3", "component": "zeta-widget", "revision": 3 },
+    { "id": "widget-fix3b", "component": "zeta-widget", "revision": 3, "batch": "alt-artifact" },
+
+    { "id": "cyc-w1", "kind": "wrapper", "component": "cyc-wrap", "version": "1" },
+    { "id": "cyc-w2", "kind": "wrapper", "component": "cyc-wrap", "version": "2" },
+    { "id": "cyc-w3", "kind": "wrapper", "component": "cyc-wrap", "version": "3" },
+    { "id": "decl-cyc1", "kind": "declaration", "declared": true, "component": "cyc-lib", "version": "1" },
+    { "id": "cyc-fix2", "component": "cyc-lib", "revision": 2 },
+
+    { "id": "mystery-dep", "component": "omega-net" },
+
+    { "id": "app-c-wrap", "kind": "wrapper", "component": "other-wrap", "version": "1" },
+    { "id": "app-c-decl", "kind": "declaration", "declared": true, "component": "gamma-comp", "version": "1" },
+    { "id": "gamma-fix2", "component": "gamma-comp", "revision": 2 }
+  ],
+  "edges": [
+    { "from": "app-a", "to": "dep-r3", "name": "synthetic-lib", "group": "bg-a-synth" },
+    { "from": "app-a", "to": "dep-r4", "name": "synthetic-lib", "group": "bg-a-synth" },
+    { "from": "app-b", "to": "dep-r4", "name": "synthetic-lib", "group": "bg-b-synth", "optional": true, "enabledBy": "app-b" },
+
+    { "from": "app-a", "to": "wrap-shared", "group": "bg-a-wrap" },
+    { "from": "app-b", "to": "wrap-shared", "group": "bg-b-wrap" },
+
+    { "from": "wrap-shared", "to": "decl-core8", "kind": "declare", "name": "zeta-core" },
+    { "from": "wrap-shared", "to": "core-fix9", "name": "zeta-core", "group": "bg-core-main" },
+    { "from": "wrap-shared", "to": "decl-ui1", "kind": "declare", "name": "zeta-ui" },
+    { "from": "wrap-shared", "to": "ui-fix2hf", "name": "zeta-ui", "group": "bg-ui-main" },
+
+    { "from": "app-a", "to": "opt-alpha-pack", "optional": true, "enabledBy": "app-a", "group": "bg-alpha-opt" },
+    { "from": "app-b", "to": "opt-beta-pack", "optional": true, "enabledBy": "app-b", "group": "bg-beta-opt" },
+    { "from": "opt-alpha-pack", "to": "decl-alpha-widget", "kind": "declare", "name": "zeta-widget" },
+    { "from": "opt-alpha-pack", "to": "widget-fix3", "group": "bg-alpha-widget" },
+    { "from": "opt-beta-pack", "to": "decl-beta-widget", "kind": "declare", "name": "zeta-widget" },
+    { "from": "opt-beta-pack", "to": "widget-fix3", "group": "bg-beta-widget" },
+    { "from": "opt-beta-pack", "to": "widget-fix3b", "group": "bg-beta-alt" },
+
+    { "from": "wrap-shared", "to": "cyc-w1", "group": "bg-cyc-entry" },
+    { "from": "cyc-w1", "to": "cyc-w2", "group": "bg-cyc" },
+    { "from": "cyc-w2", "to": "cyc-w3", "group": "bg-cyc" },
+    { "from": "cyc-w3", "to": "cyc-w1", "group": "bg-cyc" },
+    { "from": "cyc-w3", "to": "decl-cyc1", "kind": "declare", "name": "cyc-lib" },
+    { "from": "cyc-w2", "to": "cyc-fix2", "name": "cyc-lib", "group": "bg-cyc-anchor" },
+
+    { "from": "app-a", "to": "mystery-dep", "name": "omega-net" },
+    { "from": "app-b", "to": "ghost-node", "name": "dangling-ref" },
+
+    { "from": "app-c", "to": "app-c-wrap", "group": "bg-c-wrap" },
+    { "from": "app-c-wrap", "to": "app-c-decl", "kind": "declare", "name": "gamma-comp" },
+    { "from": "app-c-wrap", "to": "gamma-fix2", "name": "gamma-comp", "group": "bg-c-gamma" }
+  ],
+  "verifiedRepairs": [
+    { "component": "synthetic-lib", "revision": 4, "source": "dep-r4" },
+    { "component": "zeta-core", "revision": 9, "source": "core-fix9" },
+    { "component": "zeta-ui", "version": "2", "source": "ui-fix2hf" },
+    { "component": "zeta-widget", "revision": 3, "source": "widget-fix3" },
+    { "component": "cyc-lib", "revision": 2, "source": "cyc-fix2" },
+    { "component": "gamma-comp", "revision": 2, "source": "gamma-fix2" }
+  ],
+  "bindingGroups": [
+    { "id": "bg-alpha-widget", "exclusive": true, "conflictsWith": ["bg-beta-widget"], "note": "Alpha 下游可选组件的独占接线组" },
+    { "id": "bg-beta-widget", "exclusive": true, "conflictsWith": ["bg-alpha-widget"], "note": "Beta 下游可选组件的独占接线组" }
+  ]
+}
